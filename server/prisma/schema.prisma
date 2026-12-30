@@ -1,0 +1,67 @@
+// The database connection address is set in prisma.config.js.
+
+generator client {
+  // This generator creates plain JavaScript. The newer "prisma-client" one creates TypeScript.
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PLACED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  coinBalance  Int      @default(1000)
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  stock       Int
+  imageUrl    String
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  user        User        @relation(fields: [userId], references: [id])
+  status      OrderStatus @default(PLACED)
+  totalCoins  Int
+  fullName    String
+  phone       String
+  addressLine String
+  city        String
+  state       String
+  pinCode     String
+  createdAt   DateTime    @default(now())
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id              Int     @id @default(autoincrement())
+  orderId         Int
+  order           Order   @relation(fields: [orderId], references: [id])
+  productId       Int
+  product         Product @relation(fields: [productId], references: [id])
+  quantity        Int
+  // Saved here because the product's price may change after the order is placed.
+  priceAtPurchase Int
+}

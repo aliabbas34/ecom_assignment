@@ -1,0 +1,13 @@
+# Installed packages and build output
+node_modules/
+dist/
+
+# Real settings and secrets. Only the .env.example files are shared.
+.env
+.env.*
+!.env.example
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
